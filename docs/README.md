@@ -1,7 +1,13 @@
-# 合作伙伴端设计与实施
+# 合作商端现行文档
 
-**唯一现行设计入口：** [统一设计中心](../../huoyan-iam-bidding/docs/tender/design/index.html) · [正式清单及规范](../../huoyan-iam-bidding/docs/tender/design/README.md)。
+更新时间：2026-12-03。只维护以下现行入口，不在本仓库重复保存旧版设计或分阶段整改记录。
 
-本项目不另维护独立原型。历史图库已归档；原文件入口只保留跳转。
+| 文档 | 用途 |
+| --- | --- |
+| [项目 README](../README.md) | 架构、开发、部署、会话与公共 UI 规范 |
+| [业务与技术说明](../../huoyan-iam-bidding/docs/tender/partner-workspace-implementation.md) | 现行模块、业务规则、数据模型及 API |
+| [统一设计中心](../../huoyan-iam-bidding/docs/tender/design/index.html) | 现行 HTML 原型，设计示例不代表业务数据 |
+| [设计清单](../../huoyan-iam-bidding/docs/tender/design/README.md) | 页面及状态索引 |
+| [验收与待处理](../../huoyan-iam-bidding/docs/tender/合作商工作台整体收尾验收.md) | 已实施范围、实测记录和待确认事项 |
 
-[历史逐页比对记录](./合作伙伴端设计逐页比对.md)（实施记录，不代表设计定稿或验收）。
+业务和界面变更时直接更新对应现行文档；接口以 Go .api 定义、数据库以 Ent Schema、页面以 Next.js 源码为准。不得另建“新版”“第 N 批”重复说明，也不得将未通过的联调或视觉核验写成已验收。

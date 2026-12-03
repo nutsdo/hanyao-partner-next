@@ -1,57 +1,37 @@
-# 汉尧碳科供应商协作平台
+# 汉尧碳科合作商平台
 
-基于 Next.js App Router、TypeScript 和 Semi UI 的独立供应商门户；与 `huoyan-iam-bidding`（IAM bidding worktree）配合开发。
+基于 Next.js App Router、TypeScript、React 和 Semi UI 的独立公开门户与合作商工作台，后端为相邻 `huoyan-iam-bidding` 项目（Go-zero、Ent、独立门户认证）。本文以当前实现为准（2026-12-03），不再维护分阶段旧版说明。
+
+## 文档入口
+
+- [合作商端文档](docs/README.md)：现行功能、接口、设计和验收入口。
+- [统一设计中心](../huoyan-iam-bidding/docs/tender/design/index.html)：合作商端全部现行 HTML 原型。
+- [合作商平台业务与技术说明](../huoyan-iam-bidding/docs/tender/partner-workspace-implementation.md)：完整业务规则、数据及接口索引。
+- [当前验收与待处理事项](../huoyan-iam-bidding/docs/tender/合作商工作台整体收尾验收.md)：区分已实施、离线验证和真实联调待办。
 
 ## 业务边界
 
-- **公开端**：展示经审核、允许公开的采购招标公告。
-- **供应商端**：后续接入独立认证、企业身份验证、报名、投标、回执及结果查询。
-- **内部服务商**：由 IAM 管理端直接维护，**不**注册或使用此门户，也不参与线上招投标。
-- 与现有合同统一使用 `supplier_id`，但门户成员账号与业务合作方主体分离。
-- **当前**：只有公开页面骨架，不含已接入的公告接口、身份认证或电子投标交易能力；不可用于正式电子招投标。
+公开门户免登录浏览招标公告、中标公示；登录后办理入驻、企业资料、资质、合作业务、业绩、供货目录、报名、分类投标与逐项报价、答疑澄清补遗、项目、中标通知及回执、已关联生效合同查询、消息、成员及账号管理。内部服务商由管理端维护，不使用门户。门户账号与 IAM 员工账号独立，企业归属和角色由服务端校验，不依赖前端传入的主体 ID。
 
-## 开发
-
-### 网站版权与备案
-
-全站页脚统一使用 `src/components/portal-footer.tsx`，展示版权声明、ICP 备案与公安联网备案。采用左右分栏与移动端换行布局。
-复制 `.env.example` 到 `.env.local` 后，可按合作商平台**实际部署域名**填写以下公开配置：
-
-- `NEXT_PUBLIC_SITE_ICP_RECORD`：该域名的有效 ICP 备案号，设置后展示备案号并链接工信部备案系统。
-- `NEXT_PUBLIC_SITE_PUBLIC_SECURITY_RECORD`：可选，取得公安联网备案号后再填写。
-
-没有配置正式备案号时，开发模式（`pnpm dev`）会展示明确标注为“示例”的 ICP 与公安备案号码，以便预览页脚版式；**生产模式不会显示示例号码**，只展示版权信息。取得实际部署域名对应的正式备案号后再配置，修改公开环境变量后需要重启或重新构建网站。
-
-点击 ICP 备案号跳转至工信部备案查询网站，点击公安联网备案号跳转至公安联网备案查询网站，均在新标签页打开。开发模式的示例号码也可点击访问查询网站，但并不对应真实备案记录。
+## 本地开发
 
 ```sh
 pnpm install
 pnpm dev
 pnpm lint
+pnpm exec tsc --noEmit
+node --test scripts/test-*.mjs
 pnpm build
 ```
 
-Node.js 版本按当前 Next.js 主版本要求配置。服务端接口应由 IAM 项目提供，禁止在浏览器端写入服务端密钥。
+按 package.json 中的 Next.js 版本选择 Node.js。复制 .env.example 为 .env.local，设置仅服务端使用的 IAM_API_INTERNAL_URL（开发默认 http://127.0.0.1:8880）；浏览器经本站 /api/partner/* BFF 请求后端 /partner/*，不直接持有 JWT。正式部署采用 HTTPS、真实域名和独立门户密钥，后端配置以 etc/iam-api.yaml 和 Config 定义为准，数据库迁移及权限元数据需按目标环境审查。
 
-## 后端接入（已实现的内测接口）
+## 会话与 UI
 
-后端目录 `../huoyan-iam-bidding`，开发端口默认 `8880`。
+- 登录使用 HttpOnly Access / Refresh Cookie；Access 到期前自动刷新，后端认证拒绝时按 BFF 策略最多重试一次。刷新无效清理会话，临时服务故障提示重试；不重放网络错误或权限拒绝。
+- 工作台使用公共 WorkspaceLayout、LoadingState、附件展示及 Semi UI 表单组件。侧栏受控展开，仅自动展开当前页面所属的可见分组，保留用户手动展开/收起。
+- 图片预览统一 WorkbenchImagePreview，使用 Semi UI 原生 ImagePreview 默认尺寸及缩放；首次挂载后触发布局重算，不自定义缩放参数。PDF 保留安全预览，附件下载独立鉴权。
+- 版权与备案使用 portal-footer.tsx；NEXT_PUBLIC_SITE_ICP_RECORD 和 NEXT_PUBLIC_SITE_PUBLIC_SECURITY_RECORD 必须填写实际有效备案号。开发可显示明确标注的示例，生产不展示示例；修改公开配置后重新构建。
+- 主题色 #DC0020；正式页面使用真实业务数据，禁止把原型示例写入生产。
 
-复制 `.env.example` 为 `.env.local`，设置 `IAM_API_INTERNAL_URL` 指向后端实际地址；变量仅在 Next.js 服务端使用，浏览器全部访问本站 `/api/partner/*` Route Handlers。
-
-已接入的真实请求：公开公告 `/partner/notices` 及详情、门户入驻申请 `/partner/auth/register`、独立登录 `/partner/auth/login`、个人工作台 `/partner/me`。会话由 Next.js 通过 `HttpOnly` Cookie 保存，后端使用专用门户 JWT，不复用 IAM 员工 Token。
-
-**部署前置**：后端需配置与内部 IAM JWT 不同的 `IAM_PORTAL_JWT_SECRET`（至少 32 字节随机值）；需由 DBA 确认 `partners` 主数据迁移及历史合同 `supplier_id`；门户入驻申请须经过管理人员审查，审核前不会创建正式合作方。未完成 OA 审批发布时，公开公告查询返回空列表，绝不使用模拟数据。报名、投标、评标等交易接口尚未上线。
-
-账号注册通过 IAM 系统邮件配置发送邮箱验证码，验证后即可登录。企业资料从工作台另行提交审核。对公网开放前还需配置网关限流、安全审计与风控。
-
-## 供应商工作台模块（第一阶段）
-
-- `/workbench/company`：查看企业工商资料，提交企业资料变更审核申请。
-- `/workbench/qualifications`：查看企业资质，登记资质草稿；上传证明文件和提交审核入口尚未开放。
-- `/workbench/registrations`：查看企业报名记录，按公开招标轮次提交报名申请，由管理端人工审核。
-- Next.js `/api/partner/company`、`/api/partner/company/revisions`、
-  `/api/partner/qualifications`、`/api/partner/tender-registrations`
-  使用 HttpOnly 门户会话转发到 Go 的 `/partner/*` 接口；浏览器不持有后端 JWT。
-- 当前 Go 后端新增 Ent Schema 尚须成功生成、经数据库结构审核并完成迁移后才能联调。
-  未配置资质证明文件归属和企业招标准入前，不应展示资质审核通过或可投标状态。
+源码存在不等于已生产上线。真实三端联调、实际云存储及逐页视觉验收等未完成事项见现行验收文档。
