@@ -1,0 +1,19 @@
+.profile {
+  max-width: 980px;
+}
+
+.details {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.details :global(.semi-descriptions-item-th) {
+  width: 148px;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .details :global(.semi-descriptions-item-th) {
+    width: 112px;
+  }
+}

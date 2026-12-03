@@ -1,0 +1,24 @@
+<svg viewBox="0 0 840 250" preserveAspectRatio="xMaxYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="surface-a" x1="190" y1="0" x2="795" y2="300" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".42" stop-color="#f0f2f4"/><stop offset=".74" stop-color="#c3cad2"/><stop offset="1" stop-color="#eff1f3"/></linearGradient>
+<linearGradient id="surface-b" x1="300" y1="270" x2="730" y2="-70" gradientUnits="userSpaceOnUse"><stop stop-color="#afb8c3"/><stop offset=".32" stop-color="#d7dce2"/><stop offset=".67" stop-color="#fcfcfd"/><stop offset="1" stop-color="#e2e6eb"/></linearGradient>
+<linearGradient id="surface-c" x1="420" y1="20" x2="790" y2="280" gradientUnits="userSpaceOnUse"><stop stop-color="#f8f9fa"/><stop offset=".57" stop-color="#d5dbe1"/><stop offset="1" stop-color="#9ca8b5"/></linearGradient>
+<linearGradient id="red-fold" x1="530" y1="265" x2="850" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#7e0017"/><stop offset=".52" stop-color="#dc0020"/><stop offset="1" stop-color="#f2a3ae"/></linearGradient>
+<linearGradient id="light-edge" x1="240" y1="250" x2="840" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".52" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".45"/></linearGradient>
+<linearGradient id="art-fade" x1="0" y1="0" x2="840" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".27" stop-color="#fff" stop-opacity=".25"/><stop offset=".58" stop-color="#fff"/></linearGradient>
+<mask id="surface-mask"><rect width="840" height="250" fill="url(#art-fade)"/></mask>
+<filter id="surface-shadow" x="-.3" y="-.5" width="1.6" height="2"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<g mask="url(#surface-mask)">
+<path d="M124 282C282 189 362 124 477-30H841V282Z" fill="url(#surface-a)"/>
+<path d="M190 291C397 181 420 66 588-24L849-24V282Z" fill="#929da9" opacity=".22" filter="url(#surface-shadow)"/>
+<path d="M185 280C363 191 425 62 593-25H850V280Z" fill="url(#surface-b)"/>
+<path d="M185 280C363 191 425 62 593-25" stroke="url(#light-edge)" stroke-width="1.8"/>
+<path d="M386 285C574 202 624 76 811-32H859V285Z" fill="#82909e" opacity=".2" filter="url(#surface-shadow)"/>
+<path d="M370 286C550 204 633 57 797-22L859-22V286Z" fill="url(#surface-c)"/>
+<path d="M370 286C550 204 633 57 797-22" stroke="url(#light-edge)" stroke-width="1.5"/>
+<path d="M544 270C675 200 756 94 854 50V66C763 115 680 216 562 282Z" fill="url(#red-fold)"/>
+<path d="M559 282C680 216 763 115 854 66V282Z" fill="#e5e9ed"/>
+<path d="M559 282C680 216 763 115 854 66" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
+<path d="M633 274C728 218 786 154 855 116V282Z" fill="url(#surface-a)"/>
+</g></svg>
