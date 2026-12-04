@@ -79,6 +79,25 @@ export function capitalToCent(value: string): number | null {
   const amount = Number(integer) * 100 + Number(decimal.padEnd(2, "0"));
   return Number.isSafeInteger(amount) && amount >= 0 ? amount : null;
 }
+// Semi DatePicker exposes both the formatted text and the selected Date.
+export function admissionDateValue(value: unknown, date?: unknown): string {
+  const format = (input: unknown): string => {
+    if (typeof input === "string") {
+      const text = input.trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return "";
+      const parsed = new Date(text + "T00:00:00Z");
+      return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === text ? text : "";
+    }
+    if (input instanceof Date && Number.isFinite(input.getTime())) {
+      return [String(input.getFullYear()).padStart(4, "0"), String(input.getMonth() + 1).padStart(2, "0"), String(input.getDate()).padStart(2, "0")].join("-");
+    }
+    return "";
+  };
+  // Prefer the displayed calendar date to avoid UTC conversion shifting the day.
+  return (typeof value === "string" ? format(value) : "") ||
+    (typeof date === "string" ? format(date) : "") || format(value) || format(date);
+}
+
 export function validateAdmissionStep(draft: AdmissionDraft, step: number, capital: string): string {
   const d = draft.details;
   if (step === 0) {
@@ -87,7 +106,12 @@ export function validateAdmissionStep(draft: AdmissionDraft, step: number, capit
     if (!d.legal_representative.trim()) return "请填写法定代表人";
     if (!isEnterpriseNature(d.enterprise_nature)) return "请选择企业性质";
     if (capitalToCent(capital) === null) return "请填写有效的注册资本（元，最多两位小数）";
-    if (!d.established_at || !d.business_term || !d.registered_address.trim() || !d.business_scope.trim()) return "请完善成立日期、营业期限、注册地址及经营范围";
+    if (!d.established_at?.trim()) return "请选择成立日期";
+    if (!admissionDateValue(d.established_at)) return "成立日期格式无效，请重新选择";
+    if (!d.business_term?.trim()) return "请选择营业期限或勾选长期";
+    if (d.business_term !== "长期" && !admissionDateValue(d.business_term)) return "营业期限格式无效，请重新选择";
+    if (!d.registered_address?.trim()) return "请填写注册地址";
+    if (!d.business_scope?.trim()) return "请填写经营范围";
     if (Array.from(d.business_scope.trim()).length > 500) return "经营范围不能超过500字";
     if (Array.from(d.introduction.trim()).length > 500) return "企业简介不能超过500字";
     if (!d.license_file_id) return "请上传营业执照";

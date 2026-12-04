@@ -29,3 +29,11 @@ test("login is a Semi Form with built-in required validation", () => {
   assert.match(form, /<Form.Input field="password"/);
   assert.match(form, /<Button htmlType="submit"/);
 });
+test("cooperation type cards use Semi's real group class, horizontal layout and scoped green selection", () => {
+  const form = read("components/partner-admission-form.tsx");
+  const css = read("app/globals.css");
+  assert.match(form, /<CheckboxGroup className="admission-role-grid" direction="horizontal" type="card"/);
+  assert.match(css, /\.admission-role-grid\.semi-checkboxGroup\s*\{[^}]*--semi-color-primary:\s*var\(--semi-color-success\)[^}]*repeat\(4,minmax\(0,1fr\)\)/);
+  assert.match(css, /@media \(max-width: 1100px\)\s*\{\s*\.admission-role-grid\.semi-checkboxGroup\s*\{[^}]*repeat\(2,minmax\(0,1fr\)\)/);
+  assert.doesNotMatch(css, /\.admission-role-grid\.semi-checkbox-group\b/);
+});

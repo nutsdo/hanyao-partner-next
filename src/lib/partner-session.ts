@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { iamRequest, sessionCookie, sameOriginRequest } from "@/lib/iam-client";
+import { getIamApiUrl } from "@/lib/iam-api-url.mjs";
 import { createSessionResolver } from "@/lib/partner-session-core.mjs";
 
 export const refreshCookie = "hanyao_partner_refresh";
@@ -81,15 +82,15 @@ export async function partnerSessionRequest(
 
 /** Stream private partner files through the BFF without exposing upstream URLs. */
 export async function partnerStreamRequest(request: Request, path: string): Promise<Response> {
-  const baseURL = process.env.IAM_API_INTERNAL_URL;
-  if (!baseURL) return NextResponse.json({ message: "文件服务尚未配置" }, { status: 503 });
+  const url = getIamApiUrl(path);
+  if (!url) return NextResponse.json({ message: "文件服务尚未配置" }, { status: 503 });
   const requestedRange = request.headers.get("range");
   if (requestedRange && !/^bytes=(?:\d+-\d*|-\d+)$/.test(requestedRange)) {
     return NextResponse.json({ message: "Range 参数无效" }, { status: 400 });
   }
   let session = await getPartnerSession();
   if (!session.token) return sessionFailure(session);
-  const send = (token: string) => fetch(new URL(path, baseURL.endsWith("/") ? baseURL : `${baseURL}/`), {
+  const send = (token: string) => fetch(url, {
     headers: {
       Authorization: `Bearer ${token}`,
       ...(requestedRange ? { Range: requestedRange } : {}),

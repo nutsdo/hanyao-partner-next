@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 import { IconUpload } from "@douyinfe/semi-icons";
 import { Banner, Button, Checkbox, CheckboxGroup, DatePicker, Form, Input, Radio, RadioGroup, Select, Steps, TextArea, Typography, Toast, Tag, Upload } from "@douyinfe/semi-ui";
 import type { PortalProfile } from "@/lib/iam-client";
-import { admissionDraftFromProfile, admissionProgress, cooperationTypes, cooperationTypeLabel, enterpriseNatureOptions, isEnterpriseNature, capitalToCent, validateAdmissionStep, type AdmissionDetails, type AdmissionDraft, type AdmissionMaterial } from "@/lib/partner-admission";
+import { admissionDateValue, admissionDraftFromProfile, admissionProgress, cooperationTypes, cooperationTypeLabel, enterpriseNatureOptions, isEnterpriseNature, capitalToCent, validateAdmissionStep, type AdmissionDetails, type AdmissionDraft, type AdmissionMaterial } from "@/lib/partner-admission";
 import { readPartnerResponse } from "@/lib/partner-response.mjs";
 import { uploadCertificate } from "@/lib/partner-upload";
 import { financeDefaults, financeLabels, maskAccount } from "@/lib/partner-finance";
@@ -20,7 +20,7 @@ function Field({ label, required, wide, children }: { label: string; required?: 
 
 function AdmissionDate({ value, onChange, disabled }: { value: string; onChange: (value: string) => void; disabled?: boolean }) {
   return <DatePicker type="date" format="yyyy-MM-dd" value={value}
-    onChangeWithDateFirst={false} onChange={value => onChange(typeof value === "string" ? value : "")}
+    onChangeWithDateFirst={false} onChange={(text, date) => onChange(admissionDateValue(text, date))}
     showClear disabled={disabled} style={{ width: "100%" }} />;
 }
 
@@ -94,7 +94,12 @@ export function PartnerAdmissionForm({ profile, onSubmitted }: { profile: Portal
   const d = draft.details;
   const finance=financeDefaults(draft.enterprise_name,draft.credit_code,d.registered_address,draft.contact_phone,d.finance);
   const update = <K extends keyof AdmissionDraft>(key: K, value: AdmissionDraft[K]) => setDraft(current => ({ ...current, [key]: value }));
-  const detail = <K extends keyof AdmissionDetails>(key: K, value: AdmissionDetails[K]) => setDraft(current => ({ ...current, details: { ...current.details, [key]: value } }));
+  const detail = <K extends keyof AdmissionDetails>(key: K, value: AdmissionDetails[K]) => {
+    setDraft(current => ({ ...current, details: { ...current.details, [key]: value } }));
+    if (key === "established_at" || key === "business_term" || key === "registered_address" || key === "business_scope") {
+      setError(current => /^(请选择成立日期|成立日期格式无效|请选择营业期限|营业期限格式无效|请填写注册地址|请填写经营范围)/.test(current) ? "" : current);
+    }
+  };
   const updateMaterial = (index: number, patch: Partial<AdmissionMaterial>) => setDraft(current => ({ ...current, details: { ...current.details, materials: current.details.materials.map((item, i) => i === index ? { ...item, ...patch } : item) } }));
 
   async function upload(file: File | undefined, key: string, done: (id: string) => void, imageOnly = false) {
@@ -182,7 +187,7 @@ export function PartnerAdmissionForm({ profile, onSubmitted }: { profile: Portal
       </>}
       {step === 1 && <>
         <div className="admission-grid">
-          <Field label="合作类型" required wide><CheckboxGroup className="admission-role-grid" type="card" value={d.cooperation_types} onChange={values=>detail("cooperation_types",values.map(String))}>{cooperationTypes.map(role=><Checkbox key={role.value} value={role.value} extra={role.description}>{role.label}</Checkbox>)}</CheckboxGroup></Field>
+          <Field label="合作类型" required wide><CheckboxGroup className="admission-role-grid" direction="horizontal" type="card" value={d.cooperation_types} onChange={values=>detail("cooperation_types",values.map(String))}>{cooperationTypes.map(role=><Checkbox key={role.value} value={role.value} extra={role.description}>{role.label}</Checkbox>)}</CheckboxGroup></Field>
           <Field label="产品或服务分类" required><Input value={d.product_categories} onChange={v=>detail("product_categories",v)} maxLength={1000} placeholder="如：除尘设备、机电安装"/></Field>
           <Field label="经营模式"><Select value={d.business_model||undefined} onChange={v=>detail("business_model",String(v||""))} showClear optionList={["生产厂家","代理商","经销商","施工承包","专业服务","其他"].map(label=>({label,value:label}))}/></Field>
           <Field label="主要产品或服务" required wide><TextArea value={d.main_products} onChange={v=>detail("main_products",v)} maxCount={4000} autosize={{minRows:2,maxRows:5}}/></Field>

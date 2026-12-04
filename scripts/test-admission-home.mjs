@@ -6,12 +6,12 @@ import ts from "typescript";
 const require=createRequire(import.meta.url);
 const read=path=>readFileSync(new URL("../src/"+path,import.meta.url),"utf8");
 const code=ts.transpileModule(read("lib/partner-admission.ts"),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
-const module={exports:{}};
+const admissionModule={exports:{}};
 const financeModule={exports:{}};
 new Function("require","module","exports",ts.transpileModule(read("lib/partner-finance.ts"),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(require,financeModule,financeModule.exports);
-new Function("require","module","exports",code)(id=>id==="./partner-finance"?financeModule.exports:require(id),module,module.exports);
+new Function("require","module","exports",code)(id=>id==="./partner-finance"?financeModule.exports:require(id),admissionModule,admissionModule.exports);
 const finance={...financeModule.exports.emptyFinance,taxpayer_type:"一般纳税人",invoice_type:"增值税普通发票",bank_name:"示例银行",bank_account:"1234567890",bank_proof_file_id:"301"};
-const {admissionProgress,emptyDetails}=module.exports;
+const {admissionProgress,emptyDetails}=admissionModule.exports;
 const profile={enterprise_name:"示例企业",registration_status:"DRAFT"};
 const draft={enterprise_name:"示例企业",credit_code:"913101000000000001",contact_name:"",contact_phone:"",details:{...emptyDetails,legal_representative:"示例法人",enterprise_nature:"私有企业",registered_capital_cent:100,established_at:"2020-01-01",registered_address:"示例地址",business_scope:"设备供应",license_file_id:"100",is_legal_representative:true}};
 test("admission progress follows saved draft instead of example percentages",()=>{
@@ -37,7 +37,7 @@ test("dashboard grid has two desktop columns and responsive single column",()=>{
 });
 
 test("enterprise nature uses ownership options without interpreting legacy legal forms", () => {
-  const { enterpriseNatureOptions, isEnterpriseNature } = module.exports;
+  const { enterpriseNatureOptions, isEnterpriseNature } = admissionModule.exports;
   assert.deepEqual(enterpriseNatureOptions().map(item => item.value), ["国有企业","私有企业","集体企业","外商投资企业","港澳台投资企业","其他企业"]);
   assert.equal(isEnterpriseNature("有限责任公司（自然人独资）"), false);
   assert.equal(isEnterpriseNature("私有企业"), true);
@@ -46,7 +46,7 @@ test("enterprise nature uses ownership options without interpreting legacy legal
 });
 
 test("admission identity attachments are separate fields and retain legacy authorization", () => {
-  const { admissionDraftFromProfile, validateAdmissionStep } = module.exports;
+  const { admissionDraftFromProfile, validateAdmissionStep } = admissionModule.exports;
   const details = {...draft.details, finance,cooperation_types:["EQUIPMENT"],product_categories:"设备",main_products:"设备",is_legal_representative:false,authorization_file_id:"201",personal_photo_file_id:"202",identity_card_file_id:"203"};
   const complete = {...draft,contact_name:"联系人",contact_phone:"123456",details};
   const restored = admissionDraftFromProfile({...profile,admission_draft:complete});
@@ -63,7 +63,7 @@ test("admission identity attachments are separate fields and retain legacy autho
 });
 
 test("enterprise scope and optional introduction are limited to 500 characters", () => {
-  const { validateAdmissionStep } = module.exports;
+  const { validateAdmissionStep } = admissionModule.exports;
   const details = {...draft.details,business_scope:"甲".repeat(500),introduction:"乙".repeat(500)};
   assert.equal(validateAdmissionStep({...draft,details},0,"1"),"");
   assert.match(validateAdmissionStep({...draft,details:{...details,business_scope:"甲".repeat(501)}},0,"1"),/经营范围不能超过500字/);
@@ -89,4 +89,38 @@ test("admission uploads and confirmation share private image and PDF previews", 
   assert.match(read("app/api/partner/admission/files/[id]/stream/route.ts"), /return partnerStreamRequest/);
 });
 
-test("finance is mandatory before admission submission",()=>{const {validateAdmissionStep}=module.exports; const complete={...draft,contact_name:"联系人",contact_phone:"123456",details:{...draft.details,cooperation_types:["EQUIPMENT"],product_categories:"设备",main_products:"设备"}};assert.match(validateAdmissionStep(complete,1,"1"),/纳税人类型/);assert.match(validateAdmissionStep({...complete,details:{...complete.details,finance:{...finance,bank_proof_file_id:""}}},1,"1"),/开户证明/);assert.equal(validateAdmissionStep({...complete,details:{...complete.details,finance}},1,"1"),"");});
+test("finance is mandatory before admission submission",()=>{const {validateAdmissionStep}=admissionModule.exports; const complete={...draft,contact_name:"联系人",contact_phone:"123456",details:{...draft.details,cooperation_types:["EQUIPMENT"],product_categories:"设备",main_products:"设备"}};assert.match(validateAdmissionStep(complete,1,"1"),/纳税人类型/);assert.match(validateAdmissionStep({...complete,details:{...complete.details,finance:{...finance,bank_proof_file_id:""}}},1,"1"),/开户证明/);assert.equal(validateAdmissionStep({...complete,details:{...complete.details,finance}},1,"1"),"");});
+
+test("admission validates each of the four required enterprise fields independently", () => {
+  const { validateAdmissionStep } = admissionModule.exports;
+  const validate = patch => validateAdmissionStep({...draft,details:{...draft.details,...patch}},0,"1");
+  assert.equal(validate({}), "");
+  assert.equal(validate({business_term:"2099-12-31"}), "");
+  for (const [field, message] of [
+    ["established_at","请选择成立日期"],
+    ["business_term","请选择营业期限或勾选长期"],
+    ["registered_address","请填写注册地址"],
+    ["business_scope","请填写经营范围"],
+  ]) {
+    assert.equal(validate({[field]:""}),message);
+    assert.equal(validate({[field]:"   "}),message);
+  }
+  assert.match(validate({established_at:"2023-02-29"}), /成立日期格式无效/);
+  assert.match(validate({business_term:"2024-13-01"}), /营业期限格式无效/);
+});
+
+test("Semi single-date callbacks preserve the chosen local calendar day and clearing", () => {
+  const { admissionDateValue } = admissionModule.exports;
+  const date = new Date(2020,0,2);
+  assert.equal(admissionDateValue("2020-01-02",date),"2020-01-02");
+  assert.equal(admissionDateValue(date,"2020-01-02"),"2020-01-02");
+  assert.equal(admissionDateValue(date),"2020-01-02");
+  assert.equal(admissionDateValue(undefined,date),"2020-01-02");
+  assert.equal(admissionDateValue("2024-02-29"),"2024-02-29");
+  assert.equal(admissionDateValue("2023-02-29"),"");
+  assert.equal(admissionDateValue(undefined,undefined),"");
+  assert.equal(admissionDateValue("",undefined),"");
+  const form=read("components/partner-admission-form.tsx");
+  assert.match(form,/onChange=\{\(text, date\) => onChange\(admissionDateValue\(text, date\)\)\}/);
+  assert.match(form,/setError\(current => .*\.test\(current\) \? "" : current\)/);
+});

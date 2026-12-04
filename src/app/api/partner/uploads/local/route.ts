@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sameOriginRequest } from "@/lib/iam-client";
+import { getIamApiUrl } from "@/lib/iam-api-url.mjs";
 
 import { getPartnerSession, applyPartnerSession, sessionFailure } from "@/lib/partner-session";
 
@@ -13,14 +14,13 @@ export async function POST(request: Request): Promise<Response> {
   if (!contentType.startsWith("multipart/form-data;")) {
     return NextResponse.json({ message: "仅支持文件表单上传" }, { status: 415 });
   }
-  const baseUrl = process.env.IAM_API_INTERNAL_URL;
-  if (!baseUrl) return NextResponse.json({ message: "后端服务地址尚未配置" }, { status: 503 });
+  const endpoint = getIamApiUrl("partner/uploads/local");
+  if (!endpoint) return NextResponse.json({ message: "后端服务地址尚未配置" }, { status: 503 });
 
   // Refresh before consuming the stream; never replay a multipart upload.
   const session = await getPartnerSession();
   if (!session.token) return sessionFailure(session);
   try {
-    const endpoint = new URL("partner/uploads/local", baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`);
     const response = await fetch(endpoint, {
       method: "POST",
       headers: {

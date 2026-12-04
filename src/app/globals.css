@@ -527,7 +527,6 @@ body > .site-header {
 .admission-field > span { color: var(--semi-color-text-0); }
 .admission-wide { grid-column: 1 / -1; }
 .admission-inline { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-.admission-role-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .admission-upload { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px; border: 1px dashed var(--semi-color-border); border-radius: 6px; font-weight: 400; }
 .admission-material-heading { margin: 20px 0 8px; }
 .admission-material { margin-top: 10px; border: 1px solid var(--semi-color-border); border-radius: 6px; padding: 12px; }
@@ -547,7 +546,7 @@ body > .site-header {
   .workspace-sidebar .semi-navigation { padding-top: 0; }
   .workspace-content { padding: 12px; }
   .admission-panel { padding: 14px; }
-  .admission-grid,.admission-role-grid { grid-template-columns: minmax(0,1fr); }
+  .admission-grid { grid-template-columns: minmax(0,1fr); }
 }
 
 /* Link actions use real anchors instead of unsupported Button tag/href props. */
@@ -559,9 +558,32 @@ body > .site-header {
 .login-form .partner-submit-button { margin-top: 12px; }
 .admission-field > .semi-form-field-label { margin: 0; }
 .admission-term-date { flex: 1; min-width: 140px; }
-.admission-role-grid.semi-checkbox-group { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
-.admission-role-grid .semi-checkbox { margin: 0; min-width: 0; }
-@media (max-width: 760px) { .admission-role-grid.semi-checkbox-group { grid-template-columns: minmax(0,1fr); } }
+/* Scope the green selection theme to cooperation types; keep brand red elsewhere. */
+.admission-role-grid.semi-checkboxGroup {
+  --semi-color-primary: var(--semi-color-success);
+  --semi-color-primary-hover: var(--semi-color-success-hover);
+  --semi-color-primary-active: var(--semi-color-success-active);
+  --semi-color-primary-disabled: var(--semi-color-success-disabled);
+  --semi-color-primary-light-default: var(--semi-color-success-light-default);
+  --semi-color-primary-light-hover: var(--semi-color-success-light-hover);
+  --semi-color-primary-light-active: var(--semi-color-success-light-active);
+  --semi-color-focus-border: var(--semi-color-success);
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+.admission-role-grid.semi-checkboxGroup > .semi-checkbox {
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+}
+@media (max-width: 1100px) {
+  .admission-role-grid.semi-checkboxGroup { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 480px) {
+  .admission-role-grid.semi-checkboxGroup { grid-template-columns: minmax(0,1fr); }
+}
 
 /* Consistent loading placeholders; do not change Semi's table/overlay Spin. */
 .portal-loading {

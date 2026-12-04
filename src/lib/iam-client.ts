@@ -1,3 +1,4 @@
+import { getIamApiUrl } from "./iam-api-url.mjs";
 import type { AdmissionDetails, AdmissionDraft, AdmissionHistory } from "@/lib/partner-admission";
 
 /** Only server Route Handlers import this file. Never expose IAM's internal URL to browsers. */
@@ -51,9 +52,8 @@ export async function iamRequest(
   path: string,
   options: { method?: "GET" | "POST" | "PUT" | "DELETE"; body?: unknown; token?: string } = {},
 ): Promise<{ status: number; body: unknown }> {
-  const baseUrl = process.env.IAM_API_INTERNAL_URL;
-  if (!baseUrl) return { status: 503, body: { message: "合作商服务暂不可用，请稍后重试" } };
-  const url = new URL(path, baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`);
+  const url = getIamApiUrl(path);
+  if (!url) return { status: 503, body: { message: "合作商服务暂不可用，请稍后重试" } };
   try {
     const response = await fetch(url, {
       method: options.method ?? "GET",
