@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:release": "pnpm build && node scripts/package-release.mjs",
+    "package:release": "node scripts/package-release.mjs",
     "start": "next start",
     "lint": "eslint"
   },

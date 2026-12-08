@@ -29,9 +29,7 @@ pnpm build
 
 ## 生产环境部署
 
-环境要求：Node.js 最低兼容版本为 20.9.0，生产采用仍受维护的 LTS；当前 pnpm 锁文件为 6.0，构建沿用已验证的兼容版本（现有开发环境为 pnpm 8.12.1）。服务器现场构建须安装 Node.js、pnpm；独立交付完整运行产物并直接使用 Node.js 启动时，运行服务器可不安装 pnpm。详见部署文档第 2 节。
-
-使用 `pnpm build` 构建、`pnpm start --hostname 127.0.0.1 --port 3001` 手动预验收生产服务（正式服务端口 3000）。正式上线可选择 systemd 或 PM2 + next start 管理 Next.js Node 服务（任选其一），并由 Nginx 提供 HTTPS，支持 SSR 与 BFF，不将项目作为纯静态站点发布。完整命令、环境配置及上线步骤见[部署与运维指南](docs/deployment.md)。
+在与生产平台兼容的独立构建环境执行 `pnpm install --frozen-lockfile` 和 `pnpm build:release`，得到 `release/partner-release-<platform>-<arch>.tar.gz`。生产服务器只上传并解压发布包，安装 Node.js（最低 20.9.0，使用受维护的 LTS），不保留项目源码、不安装 pnpm、不现场构建。通过 systemd（推荐）或 PM2 启动 `node server.js`，在服务配置中直接设置运行时 `IAM_API_URL`（推荐后端内网地址），Nginx 提供 HTTPS，支持 SSR 与 BFF。详见[生产部署指南](docs/deployment.md)。
 
 ## 会话与 UI
 
